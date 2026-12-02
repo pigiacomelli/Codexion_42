@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   dongle_init.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: pigiacom <pietrogiacomelli8@gmail.com>     +#+  +:+       +#+        */
+/*   By: pgiacome <pgiacome@student.42porto.com>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/05 15:34:26 by pigiacom          #+#    #+#             */
-/*   Updated: 2026/10/05 17:02:00 by pigiacom         ###   ########.fr       */
+/*   Created: 2026/10/05 15:34:26 by pgiacome          #+#    #+#             */
+/*   Updated: 2026/12/02 10:12:05 by pgiacome         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,6 @@ static int	init_one_dongle(t_dongle *dongle,
 	dongle->id = (int)index;
 	dongle->owner_id = -1;
 	dongle->available_at = 0;
-	dongle->next_sequence = 0;
 	if (pthread_mutex_init(&dongle->mutex, NULL) != 0)
 		return (1);
 	if (pthread_cond_init(&dongle->condition, NULL) != 0)

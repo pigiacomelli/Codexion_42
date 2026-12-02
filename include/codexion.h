@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   codexion.h                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: pigiacom <pietrogiacomelli8@gmail.com>     +#+  +:+       +#+        */
+/*   By: pgiacome <pgiacome@student.42porto.com>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/09/28 10:00:00 by pigiacom          #+#    #+#             */
-/*   Updated: 2026/10/05 14:54:59 by pigiacom         ###   ########.fr       */
+/*   Created: 2026/09/28 10:00:00 by pgiacome          #+#    #+#             */
+/*   Updated: 2026/12/02 10:12:05 by pgiacome         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,6 +50,8 @@ typedef struct s_simulation
 	t_config		config;
 	long			start_time;
 	t_stop_reason	stop_reason;
+	unsigned long	next_sequence;
+	int				next_start;
 	pthread_mutex_t	state_mutex;
 	pthread_mutex_t	log_mutex;
 	pthread_cond_t	stop_condition;
@@ -86,7 +88,6 @@ struct s_dongle
 	int				id;
 	int				owner_id;
 	long			available_at;
-	unsigned long	next_sequence;
 	pthread_mutex_t	mutex;
 	pthread_cond_t	condition;
 	t_heap			waiting_requests;
@@ -98,9 +99,12 @@ struct s_coder
 	pthread_t		thread;
 	long			last_compile_start;
 	int				compile_count;
+	int				start_position;
 	pthread_mutex_t	mutex;
 	t_dongle		*left_dongle;
 	t_dongle		*right_dongle;
+	t_dongle		*first_dongle;
+	t_dongle		*second_dongle;
 	t_simulation	*simulation;
 };
 

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   dongle_wait.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: pigiacom <pietrogiacomelli8@gmail.com>     +#+  +:+       +#+        */
+/*   By: pgiacome <pgiacome@student.42porto.com>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/20 10:00:00 by pigiacom          #+#    #+#             */
-/*   Updated: 2026/10/20 10:00:00 by pigiacom         ###   ########.fr       */
+/*   Created: 2026/10/20 10:00:00 by pgiacome          #+#    #+#             */
+/*   Updated: 2026/12/02 10:12:05 by pgiacome         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,18 +38,19 @@ int	dongle_prepare_request(t_request *request, t_coder *coder)
 	return (0);
 }
 
-static int	wait_for_dongle(t_dongle *dongle)
+int	dongle_timed_wait(t_dongle *dongle)
 {
 	struct timespec	deadline;
-	long			wake_time;
 	int				result;
 
-	wake_time = get_time_ms();
-	if (wake_time < 0 || wake_time > LONG_MAX - 5)
+	if (clock_gettime(CLOCK_REALTIME, &deadline) != 0)
 		return (1);
-	wake_time += 5;
-	deadline.tv_sec = wake_time / 1000;
-	deadline.tv_nsec = (wake_time % 1000) * 1000000L;
+	deadline.tv_nsec += 1000000L;
+	if (deadline.tv_nsec >= 1000000000L)
+	{
+		deadline.tv_sec++;
+		deadline.tv_nsec -= 1000000000L;
+	}
 	result = pthread_cond_timedwait(&dongle->condition,
 			&dongle->mutex, &deadline);
 	if (result != 0 && result != ETIMEDOUT)
@@ -89,7 +90,7 @@ int	dongle_wait_for_request(t_coder *coder, t_dongle *dongle,
 	{
 		if (simulation_stopped(coder->simulation))
 			return (cancel_request(coder, dongle, request, 0));
-		if (wait_for_dongle(dongle) != 0)
+		if (dongle_timed_wait(dongle) != 0)
 			return (cancel_request(coder, dongle, request, 1));
 	}
 	if (simulation_stopped(coder->simulation))

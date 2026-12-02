@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   init_simulation.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: pigiacom <pietrogiacomelli8@gmail.com>     +#+  +:+       +#+        */
+/*   By: pgiacome <pgiacome@student.42porto.com>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/20 10:00:00 by pigiacom          #+#    #+#             */
-/*   Updated: 2026/10/20 10:00:00 by pigiacom         ###   ########.fr       */
+/*   Created: 2026/10/20 10:00:00 by pgiacome          #+#    #+#             */
+/*   Updated: 2026/12/02 10:12:05 by pgiacome         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,6 +38,8 @@ int	init_simulation(t_simulation *sim, const t_config *config)
 	sim->dongles = NULL;
 	sim->config = *config;
 	sim->stop_reason = STOP_NONE;
+	sim->next_sequence = 0;
+	sim->next_start = 0;
 	if (init_synchronization(sim) != 0)
 		return (1);
 	sim->start_time = get_time_ms();

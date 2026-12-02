@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   coder_init.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: pigiacom <pietrogiacomelli8@gmail.com>     +#+  +:+       +#+        */
+/*   By: pgiacome <pgiacome@student.42porto.com>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/20 10:00:00 by pigiacom          #+#    #+#             */
-/*   Updated: 2026/10/20 10:00:00 by pigiacom         ###   ########.fr       */
+/*   Created: 2026/10/20 10:00:00 by pgiacome          #+#    #+#             */
+/*   Updated: 2026/12/02 10:12:05 by pgiacome         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,13 +27,23 @@ static void	destroy_initialized_coders(t_simulation *sim, int count)
 
 static void	set_coder_fields(t_simulation *sim, int index)
 {
-	sim->coders[index].id = index;
-	sim->coders[index].last_compile_start = sim->start_time;
-	sim->coders[index].compile_count = 0;
-	sim->coders[index].left_dongle = &sim->dongles[index];
-	sim->coders[index].right_dongle = &sim->dongles[(index + 1)
+	t_coder	*coder;
+
+	coder = &sim->coders[index];
+	coder->id = index;
+	coder->last_compile_start = sim->start_time;
+	coder->compile_count = 0;
+	coder->left_dongle = &sim->dongles[index];
+	coder->right_dongle = &sim->dongles[(index + 1)
 		% sim->config.coder_count];
-	sim->coders[index].simulation = sim;
+	coder->first_dongle = coder->left_dongle;
+	coder->second_dongle = coder->right_dongle;
+	if (coder->right_dongle->id < coder->left_dongle->id)
+	{
+		coder->first_dongle = coder->right_dongle;
+		coder->second_dongle = coder->left_dongle;
+	}
+	coder->simulation = sim;
 }
 
 int	init_coders(t_simulation *sim)

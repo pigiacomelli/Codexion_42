@@ -3,16 +3,35 @@
 /*                                                        :::      ::::::::   */
 /*   dongle_access.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: pigiacom <pietrogiacomelli8@gmail.com>     +#+  +:+       +#+        */
+/*   By: pgiacome <pgiacome@student.42porto.com>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/20 10:00:00 by pigiacom          #+#    #+#             */
-/*   Updated: 2026/10/20 10:00:00 by pigiacom         ###   ########.fr       */
+/*   Created: 2026/10/20 10:00:00 by pgiacome          #+#    #+#             */
+/*   Updated: 2026/12/02 10:12:05 by pgiacome         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "dongle_internal.h"
 
 #include <limits.h>
+
+/* The caller holds the mutex of each dongle involved in the request. */
+int	dongle_enqueue_request(t_coder *coder, t_dongle *dongle,
+		t_request *request)
+{
+	t_simulation	*sim;
+
+	sim = coder->simulation;
+	if (pthread_mutex_lock(&sim->state_mutex) != 0)
+		return (1);
+	request->sequence = sim->next_sequence++;
+	if (sim->next_start == coder->start_position)
+	{
+		sim->next_start++;
+		pthread_cond_broadcast(&sim->stop_condition);
+	}
+	pthread_mutex_unlock(&sim->state_mutex);
+	return (heap_push(&dongle->waiting_requests, request));
+}
 
 int	acquire_dongle(t_coder *coder, t_dongle *dongle)
 {
@@ -22,8 +41,7 @@ int	acquire_dongle(t_coder *coder, t_dongle *dongle)
 		return (1);
 	if (pthread_mutex_lock(&dongle->mutex) != 0)
 		return (1);
-	request.sequence = dongle->next_sequence++;
-	if (heap_push(&dongle->waiting_requests, &request) != 0)
+	if (dongle_enqueue_request(coder, dongle, &request) != 0)
 	{
 		pthread_mutex_unlock(&dongle->mutex);
 		return (1);
