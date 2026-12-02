@@ -185,8 +185,6 @@ AI assistance was used to:
 - explain synchronization concepts (condition variables, Coffman conditions,
   EDF scheduling);
 - review the code against the subject and suggest test cases;
-- help redesign the dongle acquisition so both dongles are requested at once,
-  fixing a starvation case under `edf`;
 - help reorganize functions to comply with the Norm;
 - help write this README.
 
