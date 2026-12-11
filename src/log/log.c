@@ -30,6 +30,45 @@ void	log_state(t_simulation *sim, int coder_id, const char *message)
 	pthread_mutex_unlock(&sim->log_mutex);
 }
 
+/* The caller holds coder, log and state mutexes, in that order. */
+static int	print_compile_start(t_coder *coder, t_simulation *sim)
+{
+	long	now;
+	long	timestamp;
+	int		id;
+
+	now = get_time_ms();
+	if (now < sim->start_time)
+		return (-1);
+	if (now - coder->last_compile_start >= sim->config.burnout_time)
+		return (1);
+	coder->last_compile_start = now;
+	timestamp = now - sim->start_time;
+	id = coder->id + 1;
+	printf("%ld %d has taken a dongle\n", timestamp, id);
+	printf("%ld %d has taken a dongle\n", timestamp, id);
+	printf("%ld %d is compiling\n", timestamp, id);
+	return (0);
+}
+
+int	log_compile_start(t_coder *coder)
+{
+	t_simulation	*sim;
+	int				result;
+
+	sim = coder->simulation;
+	pthread_mutex_lock(&coder->mutex);
+	pthread_mutex_lock(&sim->log_mutex);
+	pthread_mutex_lock(&sim->state_mutex);
+	result = 1;
+	if (sim->stop_reason == STOP_NONE)
+		result = print_compile_start(coder, sim);
+	pthread_mutex_unlock(&sim->state_mutex);
+	pthread_mutex_unlock(&sim->log_mutex);
+	pthread_mutex_unlock(&coder->mutex);
+	return (result);
+}
+
 void	log_burnout(t_simulation *sim, int coder_id)
 {
 	long	timestamp;

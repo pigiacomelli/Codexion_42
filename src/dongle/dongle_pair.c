@@ -84,11 +84,7 @@ static int	finish_pair(t_coder *coder, t_request *request, int status)
 	unlock_pair(coder);
 	if (status < 0)
 		stop_simulation(coder->simulation, STOP_ERROR);
-	if (status != 0)
-		return (1);
-	log_state(coder->simulation, coder->id, "has taken a dongle");
-	log_state(coder->simulation, coder->id, "has taken a dongle");
-	return (0);
+	return (status != 0);
 }
 
 /*

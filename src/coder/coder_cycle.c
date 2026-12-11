@@ -12,19 +12,6 @@
 
 #include "coder_internal.h"
 
-static int	update_compile_start(t_coder *coder)
-{
-	long	current_time;
-
-	current_time = get_time_ms();
-	if (current_time < 0)
-		return (1);
-	pthread_mutex_lock(&coder->mutex);
-	coder->last_compile_start = current_time;
-	pthread_mutex_unlock(&coder->mutex);
-	return (0);
-}
-
 static void	mark_compile_completed(t_coder *coder)
 {
 	pthread_mutex_lock(&coder->mutex);
@@ -43,11 +30,10 @@ int	coder_finished(t_coder *coder)
 	return (finished);
 }
 
-static int	run_timed_state(t_coder *coder, const char *message, long duration)
+static int	sleep_for_state(t_coder *coder, long duration)
 {
 	int	result;
 
-	log_state(coder->simulation, coder->id, message);
 	result = interruptible_sleep(coder->simulation, duration);
 	if (result < 0)
 	{
@@ -57,17 +43,27 @@ static int	run_timed_state(t_coder *coder, const char *message, long duration)
 	return (result > 0);
 }
 
+static int	run_timed_state(t_coder *coder, const char *message, long duration)
+{
+	log_state(coder->simulation, coder->id, message);
+	return (sleep_for_state(coder, duration));
+}
+
 int	coder_run_cycle(t_coder *coder)
 {
+	int	result;
+
 	if (acquire_dongle_pair(coder) != 0)
 		return (1);
-	if (update_compile_start(coder) != 0)
+	result = log_compile_start(coder);
+	if (result != 0)
 	{
 		release_dongle_pair(coder);
-		stop_simulation(coder->simulation, STOP_ERROR);
+		if (result < 0)
+			stop_simulation(coder->simulation, STOP_ERROR);
 		return (1);
 	}
-	if (run_timed_state(coder, "is compiling",
+	if (sleep_for_state(coder,
 			coder->simulation->config.compile_time) != 0)
 	{
 		release_dongle_pair(coder);

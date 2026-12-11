@@ -121,6 +121,7 @@ t_request	*heap_peek(const t_heap *heap);
 t_request	*heap_pop(t_heap *heap);
 int			heap_remove(t_heap *heap, t_request *request);
 void		log_state(t_simulation *sim, int coder_id, const char *message);
+int			log_compile_start(t_coder *coder);
 void		log_burnout(t_simulation *sim, int coder_id);
 int			parse_arguments(int argc, char **argv, t_config *config);
 int			init_simulation(t_simulation *sim, const t_config *config);
